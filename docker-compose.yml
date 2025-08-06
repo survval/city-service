@@ -1,0 +1,32 @@
+version: '3.8'
+services:
+  city-db:
+    image: postgres:15
+    container_name: city-db
+    environment:
+      POSTGRES_DB: citydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - city_data:/var/lib/postgresql/data
+
+  city-service:
+    build: .
+    container_name: city-service
+    depends_on:
+      - city-db
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      JWT_SECRET: my-dev-secret-key
+    networks:
+      - spring-cloud
+
+volumes:
+  city_data:
+
+networks:
+  spring-cloud:
